@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giải Thích Code Lab 6 (Ngôn Ngữ C) - Trực Quan Cho Người Mới</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        code, pre, .font-mono { font-family: 'Fira Code', monospace; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 600; background-color: #eff6ff; }
+        .box-highlight { transform: scale(1.08); box-shadow: 0 0 0 3px #3b82f6; background-color: #dbeafe !important; }
+        .box-max { background-color: #fef08a !important; border-color: #eab308 !important; }
+        .box-min { background-color: #bbf7d0 !important; border-color: #22c55e !important; }
+        .box-div3 { background-color: #e9d5ff !important; border-color: #a855f7 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white py-5 px-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <span class="bg-blue-600 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded">Lập Trình C Cơ Bản</span>
+                <h1 class="text-2xl md:text-3xl font-bold mt-1">Hiểu Trọn Bộ Code Lab 6 Từ Con Số 0</h1>
+                <p class="text-slate-300 text-sm mt-1">Trực quan hóa 3 file <code class="text-amber-300">lab6.h</code>, <code class="text-emerald-300">lab6.c</code>, <code class="text-sky-300">main.c</code> bằng hình ảnh đời thường</p>
+            </div>
+            <div class="text-xs text-slate-400 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
+                💡 Mẹo: Bấm lần lượt qua 4 tab bên dưới để học từ tổng quan đến thực hành!
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-6xl mx-auto flex overflow-x-auto">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn tab-active px-5 py-3.5 text-sm whitespace-nowrap transition">1. Mô Hình 3 File (Nhà Hàng)</button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-5 py-3.5 text-sm text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">2. Mô Phỏng Chạy Từng Bước</button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-5 py-3.5 text-sm text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">3. Soi Code Từng Dòng</button>
+            <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-5 py-3.5 text-sm text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">4. Từ Điển Ký Hiệu C</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto w-full p-4 md:p-6 flex-grow">
+
+        <!-- TAB 1: MÔ HÌNH 3 FILE -->
+        <section id="tab1" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-2">Tại sao chương trình lại chia làm 3 file riêng biệt?</h2>
+                <p class="text-slate-600 mb-6">Hãy tưởng tượng chương trình của bạn là một <strong>Nhà Hàng</strong>. Thay vì một người làm hết mọi việc, ta chia ra 3 bộ phận rõ ràng để dễ quản lý và sửa chữa:</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Card lab6.h -->
+                    <div onclick="selectFileRole('h')" class="cursor-pointer border-2 border-amber-200 bg-amber-50/50 hover:bg-amber-50 p-5 rounded-xl transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono font-bold text-amber-800 bg-amber-200 px-2.5 py-1 rounded text-sm">lab6.h</span>
+                            <span class="text-2xl">📋</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Tờ Thực Đơn (Menu)</h3>
+                        <p class="text-sm text-slate-600 mt-2">Chỉ liệt kê <strong>tên các hàm</strong> (món ăn) có trong chương trình chứ không viết cách làm chi tiết. Giúp các file khác biết "ở đây có những chức năng gì".</p>
+                    </div>
+
+                    <!-- Card lab6.c -->
+                    <div onclick="selectFileRole('c')" class="cursor-pointer border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 p-5 rounded-xl transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono font-bold text-emerald-800 bg-emerald-200 px-2.5 py-1 rounded text-sm">lab6.c</span>
+                            <span class="text-2xl">👨‍🍳</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Căn Bếp Chế Biến</h3>
+                        <p class="text-sm text-slate-600 mt-2">Chứa <strong>code xử lý chi tiết</strong> của từng hàm: nhập mảng, tính trung bình chia hết cho 3, tìm Max/Min, sắp xếp giảm dần, tính bình phương ma trận.</p>
+                    </div>
+
+                    <!-- Card main.c -->
+                    <div onclick="selectFileRole('main')" class="cursor-pointer border-2 border-sky-200 bg-sky-50/50 hover:bg-sky-50 p-5 rounded-xl transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono font-bold text-sky-800 bg-sky-200 px-2.5 py-1 rounded text-sm">main.c</span>
+                            <span class="text-2xl">🤵</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Người Phục Vụ &amp; Điều Phối</h3>
+                        <p class="text-sm text-slate-600 mt-2">Nơi chương trình bắt đầu chạy (<code class="text-xs bg-slate-200 px-1 rounded">int main()</code>). Hiện menu cho khách chọn số 0-4, rồi gọi vào bếp (<code class="text-xs bg-slate-200 px-1 rounded">lab6.c</code>) làm món tương ứng.</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic File Detail Box -->
+                <div id="file-role-detail" class="mt-6 bg-slate-900 text-slate-100 p-5 rounded-xl">
+                    <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold mb-1">Bấm vào 1 trong 3 thẻ phía trên để xem cách chúng kết nối</div>
+                    <p id="file-role-text" class="text-sm text-slate-300 leading-relaxed">
+                        Dòng <code class="text-amber-300">#include "lab6.h"</code> xuất hiện ở đầu cả file <code class="text-emerald-300">lab6.c</code> và <code class="text-sky-300">main.c</code> chính là sợi dây nối 3 file lại với nhau thành một chương trình thống nhất.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Khái niệm Mảng -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-2">Khái niệm cốt lõi: Mảng (Array) là gì?</h2>
+                <p class="text-slate-600 mb-4">Thay vì tạo 100 biến rời rạc <code class="bg-slate-100 px-1.5 py-0.5 rounded text-sm">a1, a2, ..., a100</code>, ta dùng <strong>Mảng</strong> — giống như một <strong>dãy tủ đựng đồ</strong> liền kề nhau. Điểm đặc biệt nhất trong C là <strong>ngăn đầu tiên luôn đánh số 0</strong>!</p>
+                
+                <div class="bg-slate-100 p-4 rounded-lg overflow-x-auto">
+                    <div class="flex gap-3 min-w-max justify-center py-2">
+                        <div class="text-center">
+                            <div class="text-xs font-mono text-slate-500 mb-1">mang[0]</div>
+                            <div class="w-16 h-16 bg-white border-2 border-blue-500 rounded-lg flex items-center justify-center font-bold text-lg text-blue-700 shadow-sm">6</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Ngăn số 1</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-mono text-slate-500 mb-1">mang[1]</div>
+                            <div class="w-16 h-16 bg-white border-2 border-slate-300 rounded-lg flex items-center justify-center font-bold text-lg text-slate-700 shadow-sm">2</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Ngăn số 2</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-mono text-slate-500 mb-1">mang[2]</div>
+                            <div class="w-16 h-16 bg-white border-2 border-slate-300 rounded-lg flex items-center justify-center font-bold text-lg text-slate-700 shadow-sm">9</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Ngăn số 3</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-mono text-slate-500 mb-1">mang[3]</div>
+                            <div class="w-16 h-16 bg-white border-2 border-slate-300 rounded-lg flex items-center justify-center font-bold text-lg text-slate-700 shadow-sm">4</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Ngăn số 4</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-mono text-slate-500 mb-1">mang[4]</div>
+                            <div class="w-16 h-16 bg-white border-2 border-slate-300 rounded-lg flex items-center justify-center font-bold text-lg text-slate-700 shadow-sm">12</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Ngăn cuối (n-1)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MÔ PHỎNG TỪNG BƯỚC -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Phòng Thí Nghiệm Chạy Thử Code</h2>
+                        <p class="text-sm text-slate-500">Chọn bài tập và bấm "Bước tiếp" để xem máy tính suy nghĩ bên trong từng ngăn tủ.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setSimMode(1)" id="sim-btn-1" class="sim-mode-btn bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Bài 1: TB Chia Hết 3</button>
+                        <button onclick="setSimMode(2)" id="sim-btn-2" class="sim-mode-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium">Bài 2: Tìm Max / Min</button>
+                        <button onclick="setSimMode(3)" id="sim-btn-3" class="sim-mode-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium">Bài 3: Sắp Xếp Giảm</button>
+                        <button onclick="setSimMode(4)" id="sim-btn-4" class="sim-mode-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium">Bài 4: Ma Trận 2D</button>
+                    </div>
+                </div>
+
+                <!-- Input Custom Array -->
+                <div id="array-input-bar" class="flex flex-wrap items-center gap-3 mb-6 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <label class="text-sm font-medium text-slate-700">Dữ liệu mảng (cách nhau dấu phẩy):</label>
+                    <input type="text" id="custom-array" value="6, 2, 9, 4, 12" class="border border-slate-300 rounded px-3 py-1.5 text-sm font-mono w-48 focus:outline-none focus:border-blue-500">
+                    <button onclick="resetSim()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm px-3.5 py-1.5 rounded-lg transition">Nạp dữ liệu &amp; Đặt lại</button>
+                </div>
+
+                <!-- Visualization Area -->
+                <div id="sim-visual-area" class="min-h-[240px] flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-xl p-5">
+                    <!-- Array Boxes -->
+                    <div id="sim-boxes" class="flex flex-wrap justify-center gap-4 my-4"></div>
+
+                    <!-- Variables Watch -->
+                    <div id="sim-vars" class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-3"></div>
+
+                    <!-- Step Explanation -->
+                    <div class="bg-white border-l-4 border-blue-600 p-4 rounded shadow-sm mt-2">
+                        <div class="text-xs font-bold text-blue-600 uppercase mb-1">Giải thích thao tác hiện tại:</div>
+                        <p id="sim-log" class="text-sm text-slate-800 font-medium">Bấm "Bước tiếp ▶" để bắt đầu chạy hàm!</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center justify-between mt-4">
+                    <button onclick="resetSim()" class="text-sm text-slate-600 hover:text-slate-900 font-medium px-3 py-2">↺ Chạy lại từ đầu</button>
+                    <div class="flex gap-3">
+                        <button onclick="stepSim()" id="btn-next-step" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg shadow-sm transition">Bước tiếp ▶</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SOI CODE TỪNG DÒNG -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-8">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Bản Dịch Nghĩa Tiếng Việt Cho Từng Hàm Trong <code class="text-emerald-700">lab6.c</code></h2>
+                    <p class="text-sm text-slate-500 mt-1">Cột trái là code máy tính đọc, cột phải là ý nghĩa thực tế bằng lời.</p>
+                </div>
+
+                <!-- Function 1 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 font-semibold text-sm">1. Nhập và Xuất Mảng (nhapMang &amp; xuatMang)</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <pre class="p-4 text-xs bg-slate-900 text-slate-100 overflow-x-auto leading-relaxed">void nhapMang(int mang[], int n) {
+    int i;
+    for (i = 0; i &lt; n; i++) {
+        printf("Nhap mang[%d]: ", i);
+        scanf("%d", &amp;mang[i]);
+    }
+}</pre>
+                        <div class="p-4 text-sm text-slate-700 space-y-2 bg-white">
+                            <p>• <code class="bg-slate-100 px-1 rounded">void</code>: Hàm này chỉ làm nhiệm vụ (nhập số), không cần trả về con số kết quả nào.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">for (i = 0; i &lt; n; i++)</code>: Cho người chạy từ ngăn số <strong>0</strong> đến ngăn <strong>n - 1</strong>, mỗi lần tiến 1 bước (<code class="bg-slate-100 px-1 rounded">i++</code>).</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">scanf("%d", &amp;mang[i])</code>: Đọc số nguyên từ bàn phím và cất đúng vào địa chỉ (<code class="bg-slate-100 px-1 rounded">&amp;</code>) của ngăn <code class="bg-slate-100 px-1 rounded">mang[i]</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Function 2 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 font-semibold text-sm">2. Tính Trung Bình Các Số Chia Hết Cho 3 (Bài 1)</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <pre class="p-4 text-xs bg-slate-900 text-slate-100 overflow-x-auto leading-relaxed">float tinhTrungBinhChiaHetCho3(int mang[], int n) {
+    float tong = 0;
+    int count = 0, i;
+    for (i = 0; i &lt; n; i++) {
+        if (mang[i] % 3 == 0) {
+            tong += mang[i];
+            count++;
+        }
+    }
+    if (count &gt; 0) return tong / count;
+    return 0;
+}</pre>
+                        <div class="p-4 text-sm text-slate-700 space-y-2 bg-white">
+                            <p>• <code class="bg-slate-100 px-1 rounded">float</code>: Kết quả trung bình có thể lẻ (ví dụ 4.50) nên phải dùng kiểu số thập phân <code class="bg-slate-100 px-1 rounded">float</code>.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">mang[i] % 3 == 0</code>: Phép <code class="bg-slate-100 px-1 rounded">%</code> lấy <strong>số dư</strong>. Chia 3 dư 0 nghĩa là chia hết cho 3.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">tong += mang[i]; count++;</code>: Cộng dồn giá trị vào giỏ <code class="bg-slate-100 px-1 rounded">tong</code> và bấm máy đếm <code class="bg-slate-100 px-1 rounded">count</code> tăng thêm 1.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">if (count &gt; 0)</code>: Chốt an toàn để tránh lỗi chia cho 0 nếu mảng không có số nào chia hết cho 3.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Function 3 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 font-semibold text-sm">3. Tìm Số Lớn Nhất &amp; Nhỏ Nhất (Bài 2)</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <pre class="p-4 text-xs bg-slate-900 text-slate-100 overflow-x-auto leading-relaxed">int timMax(int mang[], int n) {
+    int max = mang[0];
+    int i;
+    for (i = 1; i &lt; n; i++) {
+        if (mang[i] &gt; max) {
+            max = mang[i];
+        }
+    }
+    return max;
+}</pre>
+                        <div class="p-4 text-sm text-slate-700 space-y-2 bg-white">
+                            <p>• <code class="bg-slate-100 px-1 rounded">int max = mang[0];</code>: Tạm phong cho người đứng đầu hàng (<code class="bg-slate-100 px-1 rounded">mang[0]</code>) làm "Nhà vô địch tạm thời".</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">for (i = 1; i &lt; n; i++)</code>: Đi so sánh với từng người còn lại từ vị trí 1 trở đi.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">if (mang[i] &gt; max) max = mang[i];</code>: Hễ gặp ai cao hơn nhà vô địch hiện tại thì trao lại vương miện <code class="bg-slate-100 px-1 rounded">max</code> cho người đó. Hàm <code class="bg-slate-100 px-1 rounded">timMin</code> làm ngược lại với dấu <code class="bg-slate-100 px-1 rounded">&lt;</code>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Function 4 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 font-semibold text-sm">4. Sắp Xếp Giảm Dần Bằng Biến Trung Gian temp (Bài 3)</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <pre class="p-4 text-xs bg-slate-900 text-slate-100 overflow-x-auto leading-relaxed">void sapXepGiamDan(int mang[], int n) {
+    int i, j, temp;
+    for (i = 0; i &lt; n; i++) {
+        for (j = 0; j &lt; n; j++) {
+            if (mang[i] &gt; mang[j]) {
+                temp = mang[i];
+                mang[i] = mang[j];
+                mang[j] = temp;
+            }
+        }
+    }
+}</pre>
+                        <div class="p-4 text-sm text-slate-700 space-y-2 bg-white">
+                            <p>• <strong>Ẩn dụ 2 ly nước:</strong> Muốn đổi nước cam ở ly A sang ly B đựng nước lọc, bạn cần một <strong>ly rỗng thứ 3 tên là <code class="bg-slate-100 px-1 rounded">temp</code></strong>.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">temp = mang[i];</code> Đổ A vào ly rỗng <code class="bg-slate-100 px-1 rounded">temp</code>.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">mang[i] = mang[j];</code> Đổ B sang ly A.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">mang[j] = temp;</code> Đổ từ ly <code class="bg-slate-100 px-1 rounded">temp</code> sang ly B. Hoàn tất hoán đổi!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Function 5 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 font-semibold text-sm">5. Ma Trận 2 Chiều &amp; In Bình Phương (Bài 4)</div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <pre class="p-4 text-xs bg-slate-900 text-slate-100 overflow-x-auto leading-relaxed">void xuatMaTranBinhPhuong(int n, int m, int mang[n][m]) {
+    int i, j;
+    for (i = 0; i &lt; n; i++) {
+        for (j = 0; j &lt; m; j++) {
+            printf("%d	", mang[i][j] * mang[i][j]);
+        }
+        printf("
+");
+    }
+}</pre>
+                        <div class="p-4 text-sm text-slate-700 space-y-2 bg-white">
+                            <p>• <code class="bg-slate-100 px-1 rounded">mang[n][m]</code>: Bảng Excel có <strong>n hàng</strong> và <strong>m cột</strong>. Vòng lặp ngoài <code class="bg-slate-100 px-1 rounded">i</code> duyệt từng hàng, vòng trong <code class="bg-slate-100 px-1 rounded">j</code> duyệt từng cột.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">mang[i][j] * mang[i][j]</code>: Lấy số tại ô đó nhân với chính nó để ra bình phương.</p>
+                            <p>• <code class="bg-slate-100 px-1 rounded">	</code>: Bấm phím Tab để các cột thẳng hàng đẹp mắt; <code class="bg-slate-100 px-1 rounded">
+</code>: Xuống dòng khi in hết một hàng.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: TỪ ĐIỂN KÝ HIỆU C -->
+        <section id="tab4" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-2">Từ Điển Bỏ Túi Các Ký Hiệu Lạ Trong Code</h2>
+                <p class="text-sm text-slate-500 mb-5">Tra cứu nhanh mỗi khi bạn thấy các dấu ngoặc hoặc ký tự đặc biệt trong bài.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold">Ký hiệu / Từ khóa</th>
+                                <th class="py-3 px-4 font-bold">Tên gọi</th>
+                                <th class="py-3 px-4 font-bold">Ý nghĩa dễ hiểu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">%d</td>
+                                <td class="py-3 px-4 font-medium">Đặc tả số nguyên</td>
+                                <td class="py-3 px-4 text-slate-600">Chỗ giữ chỗ để in ra hoặc nhập vào một <strong>số nguyên</strong> (ví dụ: 5, -10, 100).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">%.2f</td>
+                                <td class="py-3 px-4 font-medium">Đặc tả số thực</td>
+                                <td class="py-3 px-4 text-slate-600">In ra <strong>số thập phân</strong> và làm tròn lấy đúng <strong>2 chữ số</strong> sau dấu phẩy (ví dụ: 6.33).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">&amp;mang[i]</td>
+                                <td class="py-3 px-4 font-medium">Toán tử địa chỉ</td>
+                                <td class="py-3 px-4 text-slate-600">Chỉ đường cho <code class="bg-slate-100 px-1 rounded">scanf</code> biết chính xác ngăn tủ <code class="bg-slate-100 px-1 rounded">mang[i]</code> nằm ở đâu trong RAM để bỏ số vào.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">a % 3 == 0</td>
+                                <td class="py-3 px-4 font-medium">Chia lấy dư &amp; So sánh bằng</td>
+                                <td class="py-3 px-4 text-slate-600">Dấu <code class="bg-slate-100 px-1 rounded">%</code> lấy phần dư phép chia; dấu <code class="bg-slate-100 px-1 rounded">==</code> là hỏi "có bằng nhau không?" (khác với 1 dấu <code class="bg-slate-100 px-1 rounded">=</code> là gán giá trị).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">i++</td>
+                                <td class="py-3 px-4 font-medium">Tăng 1 đơn vị</td>
+                                <td class="py-3 px-4 text-slate-600">Viết tắt của <code class="bg-slate-100 px-1 rounded">i = i + 1</code>, giúp vòng lặp nhảy sang ngăn tủ tiếp theo.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">do { ... } while (chon != 0);</td>
+                                <td class="py-3 px-4 font-medium">Vòng lặp Menu</td>
+                                <td class="py-3 px-4 text-slate-600">Hiện menu cho bạn chọn trước, làm xong bài lại hiện tiếp. Chỉ dừng hẳn khi bạn nhập số <code class="bg-slate-100 px-1 rounded">0</code> (<code class="bg-slate-100 px-1 rounded">!=</code> nghĩa là "khác").</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-blue-700">
+ và 	</td>
+                                <td class="py-3 px-4 font-medium">Ký tự định dạng</td>
+                                <td class="py-3 px-4 text-slate-600"><code class="bg-slate-100 px-1 rounded">
+</code> là xuống dòng mới (Enter); <code class="bg-slate-100 px-1 rounded">	</code> là thụt đầu dòng một khoảng đều nhau (Tab).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-10">
+        Tài liệu trực quan hóa Lab 6 Ngôn ngữ C • Dành cho người mới bắt đầu
+    </footer>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-slate-600');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+        }
+
+        // File role details
+        function selectFileRole(role) {
+            const textEl = document.getElementById('file-role-text');
+            if (role === 'h') {
+                textEl.innerHTML = '<strong class="text-amber-300">lab6.h (Header File):</strong> Chứa 7 dòng khai báo nguyên mẫu hàm (kết thúc bằng dấu chấm phẩy <code>;</code>). Khi <code>main.c</code> đọc file này, trình biên dịch sẽ biết trước tên hàm, kiểu dữ liệu đầu vào và đầu ra để không báo lỗi.';
+            } else if (role === 'c') {
+                textEl.innerHTML = '<strong class="text-emerald-300">lab6.c (Source File):</strong> Nơi viết thân hàm (nằm trong cặp ngoặc nhọn <code>{ ... }</code>) cho toàn bộ 7 chức năng. Muốn sửa thuật toán bài nào, bạn chỉ cần mở đúng file này.';
+            } else {
+                textEl.innerHTML = '<strong class="text-sky-300">main.c (Main Program):</strong> Dùng cấu trúc <code>switch (chon)</code> để rẽ nhánh. Chọn 1 gọi Bài 1, chọn 2 gọi Bài 2, chọn 3 gọi Bài 3, chọn 4 gọi Bài 4, chọn 0 thì thoát vòng lặp <code>do...while</code>.';
+            }
+        }
+
+        // Simulation Logic
+        let simMode = 1;
+        let arr = [6, 2, 9, 4, 12];
+        let stepIdx = 0;
+        let simState = {};
+
+        function setSimMode(mode) {
+            simMode = mode;
+            document.querySelectorAll('.sim-mode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById('sim-btn-' + mode);
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+            active.classList.add('bg-blue-600', 'text-white');
+
+            document.getElementById('array-input-bar').style.display = (mode === 4) ? 'none' : 'flex';
+            resetSim();
+        }
+
+        function resetSim() {
+            const raw = document.getElementById('custom-array').value;
+            const parsed = raw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+            arr = parsed.length > 0 ? parsed.slice(0, 8) : [6, 2, 9, 4, 12];
+            stepIdx = 0;
+
+            if (simMode === 1) {
+                simState = { i: -1, tong: 0, count: 0, divIndices: [], done: false };
+                renderBoxes(arr, -1, []);
+                renderVars([
+                    { label: 'i (vị trí)', val: 'Chưa chạy' },
+                    { label: 'tong (tổng)', val: '0' },
+                    { label: 'count (đếm)', val: '0' },
+                    { label: 'Kết quả TB', val: '?' }
+                ]);
+                document.getElementById('sim-log').innerText = 'Sẵn sàng! Bấm "Bước tiếp ▶" để duyệt từng ngăn tủ tìm số chia hết cho 3.';
+            } else if (simMode === 2) {
+                simState = { i: 0, max: arr[0], min: arr[0], maxIdx: 0, minIdx: 0, done: false };
+                renderBoxes(arr, 0, [], 0, 0);
+                renderVars([
+                    { label: 'i (đang xét)', val: '0' },
+                    { label: 'max tạm thời', val: arr[0] },
+                    { label: 'min tạm thời', val: arr[0] },
+                    { label: 'Trạng thái', val: 'Khởi tạo' }
+                ]);
+                document.getElementById('sim-log').innerText = `Khởi tạo: Tạm gán max = mang[0] (${arr[0]}) và min = mang[0] (${arr[0]}). Bấm "Bước tiếp ▶" để so sánh từ i = 1.`;
+            } else if (simMode === 3) {
+                simState = { i: 0, j: 0, done: false };
+                renderBoxes(arr, -1, []);
+                renderVars([
+                    { label: 'Vòng ngoài (i)', val: '0' },
+                    { label: 'Vòng trong (j)', val: '0' },
+                    { label: 'Biến tạm (temp)', val: 'Trống' },
+                    { label: 'Thứ tự', val: 'Giảm dần' }
+                ]);
+                document.getElementById('sim-log').innerText = 'Bấm "Bước tiếp ▶" để xem thuật toán so sánh từng cặp số và đổi chỗ qua biến temp.';
+            } else if (simMode === 4) {
+                simState = { r: -1, c: -1, matrix: [[2, 3, 4], [5, 1, 6]], done: false };
+                renderMatrix(simState.matrix, -1, -1);
+                renderVars([
+                    { label: 'Số hàng (n)', val: '2' },
+                    { label: 'Số cột (m)', val: '3' },
+                    { label: 'Hàng i, Cột j', val: 'Chưa chạy' },
+                    { label: 'Phép tính', val: 'mang[i][j]²' }
+                ]);
+                document.getElementById('sim-log').innerText = 'Ma trận 2 hàng x 3 cột. Bấm "Bước tiếp ▶" để tính bình phương từng ô.';
+            }
+        }
+
+        function stepSim() {
+            if (simState.done) return;
+
+            if (simMode === 1) {
+                simState.i++;
+                if (simState.i < arr.length) {
+                    const val = arr[simState.i];
+                    const isDiv3 = (val % 3 === 0);
+                    if (isDiv3) {
+                        simState.tong += val;
+                        simState.count++;
+                        simState.divIndices.push(simState.i);
+                        document.getElementById('sim-log').innerHTML = `Xét <code>mang[${simState.i}] = ${val}</code>: Vì <strong>${val} % 3 == 0</strong> (chia hết cho 3) ➔ Cộng vào <code>tong</code> thành <strong>${simState.tong}</strong>, tăng <code>count</code> lên <strong>${simState.count}</strong>.`;
+                    } else {
+                        document.getElementById('sim-log').innerHTML = `Xét <code>mang[${simState.i}] = ${val}</code>: Vì <strong>${val} % 3 = ${val % 3}</strong> (không chia hết cho 3) ➔ Bỏ qua.`;
+                    }
+                    renderBoxes(arr, simState.i, simState.divIndices);
+                    renderVars([
+                        { label: 'i (vị trí)', val: simState.i },
+                        { label: 'tong (tổng)', val: simState.tong },
+                        { label: 'count (đếm)', val: simState.count },
+                        { label: 'Kết quả TB', val: 'Đang tính...' }
+                    ]);
+                } else {
+                    simState.done = true;
+                    const avg = simState.count > 0 ? (simState.tong / simState.count).toFixed(2) : '0.00';
+                    renderBoxes(arr, -1, simState.divIndices);
+                    renderVars([
+                        { label: 'i (vị trí)', val: 'Xong' },
+                        { label: 'tong (tổng)', val: simState.tong },
+                        { label: 'count (đếm)', val: simState.count },
+                        { label: 'Kết quả TB', val: avg }
+                    ]);
+                    document.getElementById('sim-log').innerHTML = `Hoàn tất vòng lặp! Lấy <code>tong / count</code> = ${simState.tong} / ${simState.count} = <strong>${avg}</strong>.`;
+                }
+            } else if (simMode === 2) {
+                simState.i++;
+                if (simState.i < arr.length) {
+                    const val = arr[simState.i];
+                    let msg = `Xét <code>mang[${simState.i}] = ${val}</code>: `;
+                    if (val > simState.max) {
+                        simState.max = val;
+                        simState.maxIdx = simState.i;
+                        msg += `Lớn hơn max cũ ➔ Cập nhật <strong>max = ${val}</strong>! `;
+                    }
+                    if (val < simState.min) {
+                        simState.min = val;
+                        simState.minIdx = simState.i;
+                        msg += `Nhỏ hơn min cũ ➔ Cập nhật <strong>min = ${val}</strong>! `;
+                    }
+                    if (val <= simState.max && val >= simState.min) {
+                        msg += `Không phá kỷ lục Max hay Min nên giữ nguyên.`;
+                    }
+                    renderBoxes(arr, simState.i, [], simState.maxIdx, simState.minIdx);
+                    renderVars([
+                        { label: 'i (đang xét)', val: simState.i },
+                        { label: 'max hiện tại', val: simState.max },
+                        { label: 'min hiện tại', val: simState.min },
+                        { label: 'Trạng thái', val: 'Đang duyệt' }
+                    ]);
+                    document.getElementById('sim-log').innerHTML = msg;
+                } else {
+                    simState.done = true;
+                    renderBoxes(arr, -1, [], simState.maxIdx, simState.minIdx);
+                    document.getElementById('sim-log').innerHTML = `Hoàn tất! Giá trị lớn nhất <strong>Max = ${simState.max}</strong> (ô vàng), nhỏ nhất <strong>Min = ${simState.min}</strong> (ô xanh lá).`;
+                }
+            } else if (simMode === 3) {
+                // Step through outer i passes for clear educational visualization
+                if (simState.i < arr.length) {
+                    let swapped = false;
+                    for (let j = 0; j < arr.length; j++) {
+                        if (arr[simState.i] > arr[j]) {
+                            let temp = arr[simState.i];
+                            arr[simState.i] = arr[j];
+                            arr[j] = temp;
+                            swapped = true;
+                        }
+                    }
+                    renderBoxes(arr, simState.i, []);
+                    renderVars([
+                        { label: 'Lượt i', val: simState.i },
+                        { label: 'Phần tử tại i', val: arr[simState.i] },
+                        { label: 'Biến temp', val: swapped ? 'Đã dùng đổi chỗ' : 'Không cần đổi' },
+                        { label: 'Trạng thái', val: 'Đang sắp xếp' }
+                    ]);
+                    document.getElementById('sim-log').innerHTML = `Hoàn thành lượt <code>i = ${simState.i}</code>: So sánh và hoán đổi qua biến trung gian <code>temp</code>. Mảng hiện tại: <strong>[${arr.join(', ')}]</strong>.`;
+                    simState.i++;
+                } else {
+                    simState.done = true;
+                    renderBoxes(arr, -1, []);
+                    document.getElementById('sim-log').innerHTML = `Sắp xếp giảm dần hoàn tất: <strong>[${arr.join(', ')}]</strong>!`;
+                }
+            } else if (simMode === 4) {
+                if (simState.r === -1) {
+                    simState.r = 0; simState.c = 0;
+                } else {
+                    simState.c++;
+                    if (simState.c >= 3) {
+                        simState.c = 0;
+                        simState.r++;
+                    }
+                }
+                if (simState.r < 2) {
+                    const orig = simState.matrix[simState.r][simState.c];
+                    const sq = orig * orig;
+                    renderMatrix(simState.matrix, simState.r, simState.c);
+                    renderVars([
+                        { label: 'Hàng (i)', val: simState.r },
+                        { label: 'Cột (j)', val: simState.c },
+                        { label: 'Giá trị gốc', val: orig },
+                        { label: 'In ra bình phương', val: `${orig} × ${orig} = ${sq}` }
+                    ]);
+                    document.getElementById('sim-log').innerHTML = `Tại ô <code>mang[${simState.r}][${simState.c}] = ${orig}</code> ➔ Máy tính in ra <code>${orig} * ${orig} = <strong>${sq}</strong></code> kèm dấu Tab (<code>\t</code>).`;
+                } else {
+                    simState.done = true;
+                    renderMatrix(simState.matrix, 99, 99);
+                    document.getElementById('sim-log').innerHTML = 'Đã duyệt hết 2 hàng và 3 cột của ma trận!';
+                }
+            }
+        }
+
+        function renderBoxes(data, activeIdx, div3Indices = [], maxIdx = -1, minIdx = -1) {
+            const container = document.getElementById('sim-boxes');
+            container.innerHTML = data.map((val, idx) => {
+                let extraClass = 'bg-white border-slate-300';
+                if (idx === activeIdx) extraClass += ' box-highlight';
+                if (div3Indices.includes(idx)) extraClass += ' box-div3';
+                if (idx === maxIdx) extraClass += ' box-max';
+                if (idx === minIdx) extraClass += ' box-min';
+
+                let badge = '';
+                if (idx === maxIdx && idx === minIdx) badge = '<span class="text-[10px] font-bold text-amber-700">MAX/MIN</span>';
+                else if (idx === maxIdx) badge = '<span class="text-[10px] font-bold text-amber-700">👑 MAX</span>';
+                else if (idx === minIdx) badge = '<span class="text-[10px] font-bold text-emerald-700">🌱 MIN</span>';
+                else if (div3Indices.includes(idx)) badge = '<span class="text-[10px] font-bold text-purple-700">⋮ 3</span>';
+
+                return `
+                    <div class="text-center transition-all duration-200">
+                        <div class="text-xs font-mono text-slate-500 mb-1">mang[${idx}]</div>
+                        <div class="w-16 h-16 border-2 rounded-xl flex flex-col items-center justify-center font-bold text-lg shadow-sm ${extraClass}">
+                            <span>${val}</span>
+                            ${badge}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMatrix(matrix, activeR, activeC) {
+            const container = document.getElementById('sim-boxes');
+            let html = '<div class="grid grid-cols-3 gap-3">';
+            for (let r = 0; r < matrix.length; r++) {
+                for (let c = 0; c < matrix[r].length; c++) {
+                    const isCurrent = (r === activeR && c === activeC);
+                    const isDone = (r < activeR) || (r === activeR && c < activeC);
+                    const val = matrix[r][c];
+                    const displayVal = (isCurrent || isDone) ? `${val} ➔ <span class="text-blue-600">${val*val}</span>` : val;
+                    html += `
+                        <div class="p-3 rounded-xl border-2 text-center transition ${isCurrent ? 'box-highlight border-blue-500' : isDone ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-300'}">
+                            <div class="text-[11px] font-mono text-slate-400">mang[${r}][${c}]</div>
+                            <div class="font-bold text-base mt-1">${displayVal}</div>
+                        </div>
+                    `;
+                }
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderVars(vars) {
+            const container = document.getElementById('sim-vars');
+            container.innerHTML = vars.map(v => `
+                <div class="bg-white p-3 rounded-lg border border-slate-200 text-center">
+                    <div class="text-xs text-slate-500">${v.label}</div>
+                    <div class="font-mono font-bold text-slate-900 mt-0.5">${v.val}</div>
+                </div>
+            `).join('');
+        }
+
+        // Init default sim
+        resetSim();
+    </script>
+</body>
+</html>
